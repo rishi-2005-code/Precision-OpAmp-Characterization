@@ -1,0 +1,17 @@
+{
+  "conditions": 27,
+  "assertions_per_condition": 5,
+  "total_assertions_passed": 135,
+  "nominal_gain10": {
+    "gain": 10,
+    "gbw_Hz": 10000000,
+    "temperature_C": 25,
+    "dc_gain": 9.99900009999,
+    "bandwidth_Hz": 1000099.9999999998,
+    "input_offset_uV": 5,
+    "output_offset_uV": 49.99500049995001,
+    "peak_slew_V_per_us": 6.186133290511775,
+    "settling_0p1_us": 1.0998900109989003
+  },
+  "evidence": "behavioral simulation only"
+}
