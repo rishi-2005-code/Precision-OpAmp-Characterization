@@ -32,3 +32,12 @@ class ResponseTests(unittest.TestCase):
         fast = response(10, 12e6, 25)
         self.assertGreater(fast["bandwidth_Hz"], slow["bandwidth_Hz"])
         self.assertLess(fast["settling_0p1_us"], slow["settling_0p1_us"])
+
+    def test_invalid_model_inputs(self):
+        for args in ((0, 10e6, 25), (0.5, 10e6, 25), (True, 10e6, 25),
+                     (10, 0, 25), (10, -1, 25), (10, float("inf"), 25),
+                     (10, 10e6, float("nan")), (10, "10e6", 25),
+                     (10**1000, 10e6, 25), (1, 1e15, 25)):
+            with self.subTest(args=args[:2]):
+                with self.assertRaises(ValueError):
+                    response(*args)
