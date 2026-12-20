@@ -1,5 +1,7 @@
 """AI-assisted educational single-pole op-amp model; not a TI vendor model."""
 import csv, json
+import math
+from numbers import Real
 from pathlib import Path
 import numpy as np
 OUT = Path(__file__).resolve().parent
@@ -7,15 +9,29 @@ A0 = 1e5
 SR = 20e6  # V/s, illustrative
 
 def response(gain, gbw, temp):
+    # This model represents non-inverting closed-loop gains only.
+    try:
+        valid = all(isinstance(v, Real) and not isinstance(v, (bool, np.bool_))
+                    and math.isfinite(v) for v in (gain, gbw, temp))
+    except OverflowError:
+        valid = False
+    if not valid or gain < 1 or gbw <= 0:
+        raise ValueError("Expected finite gain >= 1, positive GBW and finite temperature")
+    gain, gbw, temp = map(float, (gain, gbw, temp))
     beta = 1/gain
     dc = A0/(1+A0*beta)
     bw = (gbw/A0)*(1+A0*beta)
     offset = 5e-6 + (temp-25)*0.2e-6  # illustrative signed drift
+    if not math.isfinite(bw) or bw <= 0 or not math.isfinite(bw*200) or bw/100 == 0:
+        raise ValueError("Bandwidth outside the numerical range")
     f = np.geomspace(bw/100, bw*100, 401)
     h = dc/(1+1j*f/bw)
     measured = f[np.argmin(np.abs(np.abs(h)/dc-1/np.sqrt(2)))]
     dt = 1/(bw*200)
-    t = np.arange(0, max(12/(2*np.pi*bw), 2/SR)*3, dt)
+    duration = max(12/(2*np.pi*bw), 2/SR)*3
+    if not math.isfinite(duration) or duration / dt > 1_000_000:
+        raise ValueError("Requested transient exceeds the numerical sample budget")
+    t = np.arange(0, duration, dt)
     y = np.zeros_like(t)
     target = 1.0
     factor = -np.expm1(-2*np.pi*bw*dt)
