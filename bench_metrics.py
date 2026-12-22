@@ -25,7 +25,7 @@ def bandwidth(frequency, amplitude):
     db = [20*(math.log10(v)-baseline) for v in a]
     target = -10*math.log10(2)
     for i in range(1,len(f)):
-        if math.isclose(db[i], target, abs_tol=1e-12):
+        if db[i-1] > target and math.isclose(db[i], target, rel_tol=0, abs_tol=1e-12):
             return f[i]
         if db[i]<target<db[i-1]:
             frac = (target-db[i-1])/(db[i]-db[i-1])
