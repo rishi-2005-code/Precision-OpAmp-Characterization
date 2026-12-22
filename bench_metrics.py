@@ -21,10 +21,13 @@ def bandwidth(frequency, amplitude):
         raise ValueError("Need paired positive finite readings")
     if any(b<=a for a,b in zip(f,f[1:])):
         raise ValueError("Frequencies must increase")
-    db = [20*math.log10(v/a[0]) for v in a]
+    baseline = math.log10(a[0])
+    db = [20*(math.log10(v)-baseline) for v in a]
     target = -10*math.log10(2)
     for i in range(1,len(f)):
-        if db[i]<=target<db[i-1]:
+        if math.isclose(db[i], target, abs_tol=1e-12):
+            return f[i]
+        if db[i]<target<db[i-1]:
             frac = (target-db[i-1])/(db[i]-db[i-1])
             return math.exp(math.log(f[i-1])+frac*(math.log(f[i])-math.log(f[i-1])))
     raise ValueError("Sweep does not bracket a downward -3 dB crossing")
