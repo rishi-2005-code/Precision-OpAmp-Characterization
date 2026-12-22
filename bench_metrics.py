@@ -1,0 +1,30 @@
+"""Analyze real or simulated sweep data without conflating their provenance."""
+import math
+from statistics import mean
+
+def dc_gain(inputs, outputs):
+    """Least-squares slope and intercept; requires at least two distinct inputs."""
+    x, y = list(inputs), list(outputs)
+    if len(x) != len(y) or len(x) < 2 or not all(map(math.isfinite, x+y)):
+        raise ValueError("Need paired finite voltage readings")
+    mx, my = mean(x), mean(y)
+    denom = sum((v-mx)**2 for v in x)
+    if denom == 0:
+        raise ValueError("Input voltages must vary")
+    gain = sum((a-mx)*(b-my) for a,b in zip(x,y))/denom
+    return gain, my-gain*mx
+
+def bandwidth(frequency, amplitude):
+    """First downward -3 dB crossing, interpolated in log frequency and dB."""
+    f, a = list(frequency), list(amplitude)
+    if len(f) != len(a) or len(f)<2 or not all(math.isfinite(v) and v>0 for v in f+a):
+        raise ValueError("Need paired positive finite readings")
+    if any(b<=a for a,b in zip(f,f[1:])):
+        raise ValueError("Frequencies must increase")
+    db = [20*math.log10(v/a[0]) for v in a]
+    target = -10*math.log10(2)
+    for i in range(1,len(f)):
+        if db[i]<=target<db[i-1]:
+            frac = (target-db[i-1])/(db[i]-db[i-1])
+            return math.exp(math.log(f[i-1])+frac*(math.log(f[i])-math.log(f[i-1])))
+    raise ValueError("Sweep does not bracket a downward -3 dB crossing")
