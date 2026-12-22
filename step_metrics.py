@@ -7,7 +7,12 @@ def timing(time_s, output_v, initial_v, final_v, fraction=0.001):
         raise ValueError("Need finite paired samples")
     if any(b<=a for a,b in zip(t,t[1:])) or initial_v==final_v or not 0<fraction<1:
         raise ValueError("Invalid time grid, step or tolerance")
-    z = [(v-initial_v)/(final_v-initial_v) for v in y]
+    step = final_v-initial_v
+    if not math.isfinite(step):
+        raise ValueError("Step amplitude outside floating-point range")
+    z = [(v-initial_v)/step for v in y]
+    if not all(map(math.isfinite,z)):
+        raise ValueError("Normalized waveform outside floating-point range")
     def crossing(level):
         if z[0]>=level:
             return None
