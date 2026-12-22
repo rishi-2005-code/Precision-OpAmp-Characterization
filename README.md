@@ -17,3 +17,13 @@ python characterize_opamp.py
 The script generates `sweep.csv` and `summary.json` for 27 modeled conditions. The 135 assertions check model consistency. GitHub Actions reproduces the study and publishes the generated outputs as a workflow artifact.
 
 This standalone repository mirrors the op-amp study from [Analog-Validation-Characterization](https://github.com/rishi-2005-code/Analog-Validation-Characterization/tree/main/opamp_characterization).
+
+## Analyze your own capture
+
+The standalone helpers fit DC gain and intercept, interpolate the first downward -3 dB crossing, estimate step rise and settling times, and propagate independent voltage uncertainties. They do not provide new silicon measurements.
+
+- [Bench protocol](docs/bench_protocol.md)
+- [CSV analysis and provenance](docs/sweep_analysis.md)
+- [Uncertainty budget](docs/uncertainty_budget.md)
+
+Run the regression suite with `python -m unittest discover -s tests -v` from the repository root. Input files labeled measured must come from an actual instrument capture; simulated fixtures are software tests only.
