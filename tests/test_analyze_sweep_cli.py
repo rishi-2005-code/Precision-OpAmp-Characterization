@@ -51,3 +51,21 @@ class SweepCliTests(unittest.TestCase):
         run = self.analyze("ac", "\ufeffid,amplitude_V,frequency_Hz\na,1,10\nb,0.5,1000\n")
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertAlmostEqual(json.loads(run.stdout)["bandwidth_Hz"], 100)
+
+    def test_falling_step_with_declared_endpoints(self):
+        run = self.analyze("step", "time_s,output_V\n5,1\n6,0.5\n7,0\n",
+                           "--initial-v", "1", "--final-v", "0", "--fraction", "0.02")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        result = json.loads(run.stdout)
+        self.assertAlmostEqual(result["rise_s"], 1.6)
+        self.assertEqual(result["settling_s"], 2)
+        self.assertEqual(result["origin_declared"], "simulated")
+        self.assertEqual(result["fraction"], 0.02)
+
+    def test_partial_step_and_incompatible_arguments(self):
+        data = "time_s,output_V\n0,0\n1,0.7\n"
+        run = self.analyze("step", data, "--initial-v", "0", "--final-v", "1")
+        self.assertIsNone(json.loads(run.stdout)["rise_s"])
+        self.assertIsNone(json.loads(run.stdout)["settling_s"])
+        self.assertEqual(self.analyze("step", data).returncode, 2)
+        self.assertEqual(self.analyze("dc", data, "--fraction", "0.01").returncode, 2)
