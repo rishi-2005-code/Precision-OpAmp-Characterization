@@ -15,3 +15,16 @@ class BenchMetricsTests(unittest.TestCase):
                 bandwidth(f,a)
         with self.assertRaises(ValueError):
             dc_gain([1,1],[2,3])
+
+    def test_dc_scale_does_not_change_gain(self):
+        for scale in (1e-200, 1.0, 1e200):
+            x = [-scale, 0, scale]
+            y = [-2 * scale, 0, 2 * scale]
+            self.assertEqual(dc_gain(x, y), (2, 0))
+            self.assertEqual(dc_gain(reversed(x), reversed(y)), (2, 0))
+
+    def test_dc_flat_output_and_extreme_slopes(self):
+        self.assertEqual(dc_gain([1, 2], [0, 0]), (0, 0))
+        self.assertEqual(dc_gain([-1e308, 1e308], [2, 2]), (0, 2))
+        with self.assertRaises(ValueError):
+            dc_gain([-1e-300, 1e-300], [-1e300, 1e300])
